@@ -1,0 +1,30 @@
+name: Täglicher Gasspeicher-Bot
+
+on:
+  schedule:
+    - cron: '0 8 * * *'  # jeden Tag um 08:00 UTC
+  workflow_dispatch:  # erlaubt manuelles Starten
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo auschecken
+        uses: actions/checkout@v3
+
+      - name: Python einrichten
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pandas openpyxl
+
+      - name: Skript ausführen
+        env:
+          GIE_API_KEY: ${{ secrets.GIE_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python gasspeicher.py
